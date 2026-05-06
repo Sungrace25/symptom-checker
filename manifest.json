@@ -1,0 +1,15 @@
+{
+  "name": "AI 증상체커",
+  "short_name": "증상체커",
+  "description": "HIRA/NHIS 기반 AI 증상 분석 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1D9E75",
+  "orientation": "portrait-primary",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["health", "medical"]
+}

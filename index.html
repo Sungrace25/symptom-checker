@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="증상체커">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1D9E75">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>AI 증상체커</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#1D9E75;--green-d:#0F6E56;--green-l:#E1F5EE;--green-b:#5DCAA5;
+  --text:#1a1a1a;--text2:#6b7280;--text3:#9ca3af;
+  --bg:#ffffff;--bg2:#f9fafb;--bg3:#f3f4f6;
+  --border:#e5e7eb;--border2:#d1d5db;
+  --info-bg:#E6F1FB;--info:#0C447C;--info-b:#B5D4F4;
+  --red:#E24B4A;--red-bg:#FCEBEB;--red-b:#F09595;
+  --amber:#BA7517;--amber-bg:#FAEEDA;
+  --blue:#185FA5;--blue-bg:#E6F1FB;
+  --radius:10px;--radius-lg:14px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Noto Sans KR',sans-serif;font-size:16px;overscroll-behavior:none}
+#root{min-height:100%;display:flex;flex-direction:column}
+#header{background:var(--bg);border-bottom:1px solid var(--border);padding:calc(var(--safe-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+#header-title{font-size:16px;font-weight:600;color:var(--green)}
+#main{flex:1;padding:20px 16px calc(var(--safe-bot) + 24px);max-width:540px;margin:0 auto;width:100%}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s;appearance:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{resize:vertical;line-height:1.5;min-height:80px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:var(--radius);font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;border:none;min-height:52px}
+.btn-p{background:var(--green);color:white;width:100%}
+.btn-p:active{background:var(--green-d)}
+.btn-p:disabled{background:var(--bg3);color:var(--text3);cursor:default}
+.btn-g{background:none;border:1.5px solid var(--border2);color:var(--text2);width:100%}
+.btn-g:active{background:var(--bg2)}
+.btn-sm{padding:9px 18px;font-size:13px;min-height:36px;border-radius:20px}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;cursor:pointer;transition:border-color .15s}
+.card:active{border-color:var(--green-b)}
+.lbl{font-size:13px;color:var(--text2);margin-bottom:8px;display:block;font-weight:500}
+.sec{margin-bottom:20px}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--info-bg);color:var(--info);border:1px solid var(--info-b);border-radius:20px;padding:5px 12px;font-size:13px}
+.tag button{background:none;border:none;cursor:pointer;color:inherit;font-size:16px;padding:0;line-height:1;font-weight:600}
+.btag{display:inline-flex;align-items:center;gap:5px;background:var(--green-l);color:var(--green-d);border:1px solid var(--green-b);border-radius:20px;padding:5px 12px;font-size:13px}
+.btag button{background:none;border:none;cursor:pointer;color:inherit;font-size:16px;padding:0;line-height:1}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:7px 14px;border:1px solid var(--border2);border-radius:20px;font-size:13px;cursor:pointer;background:var(--bg2);color:var(--text2);transition:all .15s;font-family:inherit;min-height:36px}
+.chip:active,.chip.on{background:var(--info-bg);color:var(--info);border-color:var(--info-b)}
+.pstep{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.pdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;transition:all .3s}
+.pline{height:1.5px;flex:1;margin-top:15px}
+.prbg{height:7px;background:var(--bg3);border-radius:4px;margin-top:10px;overflow:hidden}
+.prfill{height:100%;border-radius:4px;transition:width .6s ease}
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.ichip{background:var(--bg2);padding:12px 14px;border-radius:var(--radius)}
+.gbtn{flex:1;padding:14px;border:2px solid var(--border);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:15px;font-family:inherit;color:var(--text);transition:all .2s;min-height:52px}
+.gbtn.on{border-color:var(--green);background:var(--green-l);color:var(--green-d);font-weight:600}
+.gbtn:active{background:var(--bg2)}
+.bps{cursor:pointer;transition:fill .15s;fill:#f3f4f6;stroke:#d1d5db;stroke-width:1}
+.bps:hover,.bps:active{fill:#9FE1CB;stroke:var(--green)}
+.bps.sel{fill:var(--green);stroke:var(--green-d);stroke-width:1.5}
+.warn{background:var(--red-bg);border:1px solid var(--red-b);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px}
+.dis{font-size:11px;color:var(--text3);text-align:center;line-height:1.6;margin-top:16px;padding:10px;background:var(--bg2);border-radius:var(--radius)}
+.maprow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mapbtn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1}
+.section-title{font-size:20px;font-weight:700;margin-bottom:4px}
+.section-sub{font-size:14px;color:var(--text2);margin-bottom:24px;line-height:1.5}
+.settings-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;border-radius:8px;font-size:22px;line-height:1}
+.settings-btn:active{background:var(--bg2)}
+.back-btn{background:none;border:none;cursor:pointer;color:var(--text2);font-size:14px;font-family:inherit;padding:0;display:flex;align-items:center;gap:4px;margin-bottom:20px}
+.back-btn:active{color:var(--text)}
+.row{display:flex;gap:10px}
+.pill-toggle{display:flex;background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:3px;margin-bottom:16px}
+.pill-btn{flex:1;padding:8px;border:none;background:none;border-radius:20px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--text2);transition:all .2s;font-weight:500}
+.pill-btn.on{background:var(--bg);color:var(--green);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.hosp-section{border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
+.hosp-section-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.loc-btn{width:100%;padding:12px;border:1.5px solid var(--border2);border-radius:var(--radius);background:none;cursor:pointer;font-size:14px;font-family:inherit;color:var(--text2);margin-top:8px}
+.loc-btn:active{background:var(--bg2)}
+.api-container{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:24px}
+.api-icon{width:72px;height:72px;background:var(--green-l);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px}
+.api-title{font-size:22px;font-weight:700;margin-bottom:8px}
+.api-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:28px}
+.api-link{color:var(--green);font-size:13px;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="header">
+    <span id="header-title">🩺 AI 증상체커</span>
+    <button class="settings-btn" onclick="showSettings()" aria-label="설정">⚙️</button>
+  </div>
+  <div id="main"></div>
+</div>
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+const SYS=`한국 의학 정보 AI. HIRA(건강보험심사평가원)/NHIS(국민건강보험공단) 통계 기반으로 한국인 연령대별·성별 유병률을 반영하여 분석하세요. 복용 약물(부작용/상호작용)과 통증 부위(신체 부위)를 필수 고려하세요. 반드시 아래 JSON만 반환하세요(다른 텍스트·마크다운 없음):
+{"diagnoses":[{"name_ko":"질환명","name_en":"Name","probability":75,"severity":"경증","specialty":"진료과","description":"설명 1문장.","recommended_action":"권고행동","key_symptoms":["증상1","증상2","증상3"],"additional_info":{"causes":"원인","treatment":"치료법","when_to_see_doctor":"방문시점"}}],"warning_signs":["응급징후(있을때만)"],"general_advice":"조언"}
+규칙: 확률 높은 순 정렬, 최대4개, 각 텍스트 50자이하, key_symptoms 최대3개, severity는 반드시 경증/중등증/중증/응급 중 하나.`;
+
+const SEV={
+  '응급':{c:'#E24B4A',bg:'#FCEBEB',i:'🚨'},
+  '중증':{c:'#BA7517',bg:'#FAEEDA',i:'⚠️'},
+  '중등증':{c:'#185FA5',bg:'#E6F1FB',i:'💊'},
+  '경증':{c:'#3B6D11',bg:'#EAF3DE',i:'✅'}
+};
+
+const FP=[
+  {id:'머리',lb:'머리',t:'e',cx:90,cy:34,rx:26,ry:30},
+  {id:'목',lb:'목',t:'r',x:81,y:63,w:18,h:14,rx:4},
+  {id:'가슴',lb:'가슴',t:'r',x:56,y:77,w:68,h:56,rx:5},
+  {id:'왼팔',lb:'왼팔',t:'r',x:18,y:82,w:34,h:84,rx:12},
+  {id:'오른팔',lb:'오른팔',t:'r',x:128,y:82,w:34,h:84,rx:12},
+  {id:'복부',lb:'복부',t:'r',x:58,y:133,w:64,h:50,rx:5},
+  {id:'골반',lb:'골반',t:'r',x:56,y:183,w:68,h:28,rx:5},
+  {id:'왼다리',lb:'왼다리',t:'r',x:58,y:211,w:27,h:108,rx:10},
+  {id:'오른다리',lb:'오른다리',t:'r',x:95,y:211,w:27,h:108,rx:10},
+];
+const BKP=[
+  {id:'머리(뒤)',lb:'머리',t:'e',cx:90,cy:34,rx:26,ry:30},
+  {id:'목(뒤)',lb:'목',t:'r',x:81,y:63,w:18,h:14,rx:4},
+  {id:'왼어깨',lb:'왼\n어깨',t:'r',x:18,y:77,w:35,h:32,rx:8},
+  {id:'등(상)',lb:'등',t:'r',x:55,y:77,w:70,h:48,rx:5},
+  {id:'오른어깨',lb:'오른\n어깨',t:'r',x:127,y:77,w:35,h:32,rx:8},
+  {id:'왼팔(뒤)',lb:'왼팔',t:'r',x:18,y:109,w:34,h:73,rx:12},
+  {id:'허리',lb:'허리',t:'r',x:57,y:125,w:66,h:60,rx:5},
+  {id:'오른팔(뒤)',lb:'오른팔',t:'r',x:128,y:109,w:34,h:73,rx:12},
+  {id:'엉덩이',lb:'엉덩이',t:'r',x:55,y:185,w:70,h:28,rx:5},
+  {id:'왼다리(뒤)',lb:'왼다리',t:'r',x:57,y:213,w:27,h:106,rx:10},
+  {id:'오른다리(뒤)',lb:'오른\n다리',t:'r',x:96,y:213,w:27,h:106,rx:10},
+];
+const BSY={
+  '머리':['두통','편두통','어지러움','귀 통증','눈 통증'],
+  '머리(뒤)':['후두통','어지러움','이명','목 뻣뻣함'],
+  '목':['인후통','목 부종','연하 곤란','쉰 목소리'],
+  '목(뒤)':['목 뻣뻣함','경추 통증','두통'],
+  '가슴':['흉통','흉부 압박감','두근거림','호흡 곤란','기침'],
+  '왼팔':['팔 통증','저림','관절 통증','부종'],
+  '오른팔':['팔 통증','저림','관절 통증','부종'],
+  '복부':['복통','구역질','구토','소화 불량','복부 팽만'],
+  '골반':['하복부 통증','빈뇨','배뇨 장애','생리통'],
+  '왼어깨':['어깨 통증','어깨 결림','팔 저림','운동 제한'],
+  '오른어깨':['어깨 통증','어깨 결림','팔 저림'],
+  '등(상)':['등 통증','어깨 결림','호흡 시 통증'],
+  '허리':['요통','방사통','좌골 신경통','허리 뻣뻣함'],
+  '왼팔(뒤)':['팔 통증','저림','관절 통증'],
+  '오른팔(뒤)':['팔 통증','저림','관절 통증'],
+  '엉덩이':['좌골 신경통','엉덩이 통증','방사통'],
+  '왼다리':['다리 통증','저림','부종','종아리 통증'],
+  '오른다리':['다리 통증','저림','부종','종아리 통증'],
+  '왼다리(뒤)':['다리 통증','저림','종아리 통증'],
+  '오른다리(뒤)':['다리 통증','저림','종아리 통증'],
+};
+const CSY=['발열','두통','기침','콧물','인후통','복통','구역질','어지러움','피로감','흉통','호흡 곤란','설사','근육통','관절 통증','발진','부종','식욕 감소','체중 감소'];
+const DUR=['선택...','오늘 시작 (수 시간)','1~3일','4~7일 (약 1주)','1~2주','2~4주 (약 1개월)','1~3개월','3개월 이상 (만성)'];
+
+let S={
+  scr:'profile',gender:'',age:'',ht:'',wt:'',
+  ci:'',mi:'',si:'',conds:[],med:[],
+  bview:'front',bp:new Set(),
+  syms:[],dur:'',notes:'',
+  loading:false,res:null,sel:null,err:'',loc:false
+};
+
+function getKey(){return localStorage.getItem('anthropic_key')||'';}
+function setKey(k){localStorage.setItem('anthropic_key',k);}
+
+function cap(){
+  const ids={age:'i-age',ht:'i-ht',wt:'i-wt',ci:'i-ci',mi:'i-mi',si:'i-si',notes:'i-notes'};
+  for(const[k,id]of Object.entries(ids)){const el=document.getElementById(id);if(el)S[k]=el.value;}
+  const ds=document.getElementById('i-dur');if(ds)S.dur=ds.value;
+}
+function go(p){
+  cap();
+  if(p.bp&&!(p.bp instanceof Set))p.bp=new Set(p.bp);
+  Object.assign(S,p);
+  render();
+}
+function nr(p){Object.assign(S,p);}
+
+function pc(p){return p>=70?'#1D9E75':p>=40?'#378ADD':'#888780';}
+function Tags(list,fn){return list.length?`<div class="tagrow">${list.map((t,i)=>`<span class="tag">${t}<button onclick="${fn}(${i})">×</button></span>`).join('')}</div>`:'';}
+function BTags(){return[...S.bp].length?`<div class="tagrow">${[...S.bp].map(t=>`<span class="btag">${t}<button onclick="remBP('${t.replace(/'/g,'')}')">×</button></span>`).join('')}</div>`:`<span style="font-size:14px;color:#9ca3af">왼쪽 신체 그림을 클릭하세요</span>`;}
+function sugg(){const a=new Set();for(const id of S.bp)(BSY[id]||[]).forEach(s=>a.add(s));return[...a].filter(s=>!S.syms.includes(s));}
+
+function Prog(){
+  const steps=['기본','신체','증상','결과'];
+  const cur=S.scr==='profile'?0:S.scr==='bmap'?1:S.scr==='syms'?2:3;
+  return`<div style="display:flex;align-items:flex-start;margin-bottom:28px">${steps.map((l,i)=>{
+    const d=i<cur,a=i===cur;
+    return`<div class="pstep"><div class="pdot" style="background:${d||a?'var(--green)':'var(--bg3)'};color:${d||a?'white':'var(--text3)'}">${d?'✓':i+1}</div><span style="font-size:11px;color:${a?'var(--text)':'var(--text3)'}">${l}</span></div>${i<3?`<div class="pline" style="background:${d?'var(--green)':'var(--border)'}"></div>`:''}`;
+  }).join('')}</div>`;}
+
+function PBar(p){const c=pc(p);return`<div><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:12px;color:var(--text2)">가능성 추정</span><span style="font-size:14px;font-weight:600;color:${c}">${p}%</span></div><div class="prbg"><div class="prfill" style="width:${p}%;background:${c}"></div></div></div>`;}
+
+function BodySVG(){
+  const parts=S.bview==='front'?FP:BKP;
+  return`<svg viewBox="0 0 180 330" style="width:155px;height:300px;display:block;margin:auto;touch-action:manipulation">${parts.map(p=>{
+    const sel=S.bp.has(p.id);
+    const cls=`bps${sel?' sel':''}`;
+    const sh=p.t==='e'?`<ellipse class="${cls}" cx="${p.cx}" cy="${p.cy}" rx="${p.rx}" ry="${p.ry}" onclick="togBP('${p.id}')"/>`:`<rect class="${cls}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.rx||5}" onclick="togBP('${p.id}')"/>`;
+    const cx=p.t==='e'?p.cx:(p.x+p.w/2);
+    const cy=p.t==='e'?p.cy:(p.y+p.h/2);
+    const tf=sel?'white':'#6b7280';
+    const lines=p.lb.split('\n');
+    const lbl=lines.map((ln,j)=>`<text x="${cx}" y="${cy+(j-(lines.length-1)/2)*11}" font-size="8.5" text-anchor="middle" dominant-baseline="middle" fill="${tf}" pointer-events="none" style="user-select:none;font-family:-apple-system,sans-serif">${ln}</text>`).join('');
+    return sh+lbl;
+  }).join('')}</svg>`;}
+
+function togBP(id){const s=new Set(S.bp);s.has(id)?s.delete(id):s.add(id);go({bp:s});}
+function remBP(id){const s=new Set(S.bp);[...s].forEach(k=>{if(k===id)s.delete(k);});go({bp:s});}
+
+/* ─── SCREENS ─── */
+function scrSetup(){
+  return`<div class="api-container">
+    <div class="api-icon">🔑</div>
+    <div class="api-title">API 키 설정</div>
+    <div class="api-sub">Anthropic API 키를 입력하세요.<br>키는 이 기기에만 저장되며 외부로 전송되지 않습니다.</div>
+    <input id="key-input" type="password" placeholder="sk-ant-..." style="margin-bottom:12px;font-size:14px" value="">
+    <button class="btn btn-p" onclick="saveKey()" style="margin-bottom:16px">저장하고 시작하기</button>
+    <a href="https://console.anthropic.com" target="_blank" class="api-link">→ API 키 발급하기 (console.anthropic.com)</a>
+    <div style="margin-top:8px;font-size:12px;color:var(--text3)">신규 계정은 $5 무료 크레딧 제공</div>
+  </div>`;}
+
+function scrSettings(){
+  return`<div>
+    <button class="back-btn" onclick="go({scr:S.res?'results':'profile'})">← 뒤로</button>
+    <div class="section-title">설정</div>
+    <div class="section-sub" style="margin-bottom:20px">API 키 및 앱 설정</div>
+    <div class="sec">
+      <label class="lbl">Anthropic API 키</label>
+      <input id="key-input" type="password" value="${getKey()}" placeholder="sk-ant-..." style="margin-bottom:10px">
+      <button class="btn btn-p" onclick="saveKey()">저장</button>
+    </div>
+    <div class="sec" style="margin-top:20px">
+      <label class="lbl">앱 정보</label>
+      <div style="background:var(--bg2);border-radius:var(--radius);padding:14px 16px;font-size:13px;color:var(--text2);line-height:1.7">
+        HIRA/NHIS 한국 의료 통계 기반 AI 증상 분석<br>
+        증상 분석 1회당 약 $0.003 (₩4) 수준<br>
+        분석 기록은 서버에 저장되지 않습니다
+      </div>
+    </div>
+    <div class="dis" style="margin-top:20px">⚠️ 이 앱은 의학적 참고 정보 제공 목적이며, 전문 의료진의 진단을 대체하지 않습니다.</div>
+  </div>`;}
+
+function scrProfile(){return`
+  ${Prog()}
+  <div class="section-title">기본 신체 정보</div>
+  <div class="section-sub">정확한 분석을 위해 기본 정보를 입력해 주세요.</div>
+  <div class="sec"><span class="lbl">성별 *</span><div class="row">
+    <button class="gbtn${S.gender==='male'?' on':''}" onclick="go({gender:'male'})">♂ 남성</button>
+    <button class="gbtn${S.gender==='female'?' on':''}" onclick="go({gender:'female'})">♀ 여성</button>
+  </div></div>
+  <div class="sec"><label class="lbl">나이 *</label><input id="i-age" type="number" inputmode="numeric" value="${S.age}" min="1" max="120" placeholder="예: 35" oninput="nr({age:this.value})"></div>
+  <div class="row" style="margin-bottom:20px">
+    <div style="flex:1"><label class="lbl">키 (cm)</label><input id="i-ht" type="number" inputmode="decimal" value="${S.ht}" placeholder="170" oninput="nr({ht:this.value})"></div>
+    <div style="flex:1"><label class="lbl">몸무게 (kg)</label><input id="i-wt" type="number" inputmode="decimal" value="${S.wt}" placeholder="65" oninput="nr({wt:this.value})"></div>
+  </div>
+  <div class="sec"><label class="lbl">기저질환 <span style="font-weight:400;color:var(--text3)">선택</span></label>
+    <div class="input-row"><input id="i-ci" value="${S.ci}" placeholder="예: 고혈압, 당뇨..." oninput="nr({ci:this.value})" onkeydown="if(event.key==='Enter'){addCond();event.preventDefault()}"><button class="btn btn-g btn-sm" style="white-space:nowrap" onclick="addCond()">+ 추가</button></div>
+    ${Tags(S.conds,'remCond')}</div>
+  <div class="sec"><label class="lbl">복용 중인 약물 <span style="font-weight:400;color:var(--text3)">선택</span></label>
+    <div class="input-row"><input id="i-mi" value="${S.mi}" placeholder="예: 아스피린, 혈압약..." oninput="nr({mi:this.value})" onkeydown="if(event.key==='Enter'){addMed();event.preventDefault()}"><button class="btn btn-g btn-sm" style="white-space:nowrap" onclick="addMed()">+ 추가</button></div>
+    ${Tags(S.med,'remMed')}
+    <div style="font-size:12px;color:var(--text3);margin-top:8px">💊 약물 부작용·상호작용 감별에 활용됩니다.</div></div>
+  <button class="btn btn-p" ${S.gender&&S.age?'':'disabled'} onclick="go({scr:'bmap'})">다음 → 통증 부위 선택</button>
+  <div class="dis">⚠️ 이 서비스는 의학적 참고 정보 제공 목적이며, 전문 의료진의 진단을 대체하지 않습니다.</div>`;}
+
+function scrBmap(){
+  const sg=sugg();
+  return`
+  ${Prog()}
+  <div class="section-title">통증·불편한 신체 부위</div>
+  <div class="section-sub">해당 부위를 탭하세요. 복수 선택 가능합니다.</div>
+  <div class="pill-toggle">
+    <button class="pill-btn${S.bview==='front'?' on':''}" onclick="go({bview:'front'})">앞면</button>
+    <button class="pill-btn${S.bview==='back'?' on':''}" onclick="go({bview:'back'})">뒷면</button>
+  </div>
+  <div style="display:flex;gap:16px;align-items:flex-start">
+    <div style="flex-shrink:0">${BodySVG()}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:10px;font-weight:500">선택된 부위 (${S.bp.size}개)</div>
+      ${BTags()}
+      ${S.bp.size>0&&sg.length>0?`<div style="margin-top:14px"><div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">🔎 추천 증상</div><div class="tagrow">${sg.slice(0,10).map(s=>`<button class="chip" onclick="addSym('${s}')">${s}</button>`).join('')}</div></div>`:''}
+    </div>
+  </div>
+  <div class="row" style="margin-top:20px;gap:10px">
+    <button class="btn btn-g" style="flex:1" onclick="go({scr:'profile'})">← 이전</button>
+    <button class="btn btn-p" style="flex:2" onclick="go({scr:'syms'})">다음 → 증상 입력</button>
+  </div>`;}
+
+function scrSyms(){
+  const sg=sugg().filter(s=>!S.syms.includes(s));
+  return`
+  ${Prog()}
+  <div class="section-title">증상 입력</div>
+  <div class="section-sub">현재 겪고 있는 증상을 모두 입력하세요.</div>
+  <div class="sec"><label class="lbl">증상 *</label>
+    <div class="input-row"><input id="i-si" value="${S.si}" placeholder="예: 두통, 발열, 기침..." oninput="nr({si:this.value})" onkeydown="if(event.key==='Enter'){addSym2();event.preventDefault()}"><button class="btn btn-g btn-sm" style="white-space:nowrap" onclick="addSym2()">+ 추가</button></div>
+    ${Tags(S.syms,'remSym')}
+    ${sg.length>0?`<div style="margin-top:12px"><div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">📍 선택 부위 기반 추천</div><div class="tagrow">${sg.map(s=>`<button class="chip" onclick="addSym('${s}')">${s}</button>`).join('')}</div></div>`:''}
+    <div style="margin-top:14px"><div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">자주 사용하는 증상</div>
+    <div class="tagrow">${CSY.map(s=>`<button class="chip${S.syms.includes(s)?' on':''}" onclick="addSym('${s}')">${s}</button>`).join('')}</div></div></div>
+  <div class="sec"><label class="lbl">증상 지속 기간</label>
+    <select id="i-dur" onchange="nr({dur:this.value})">${DUR.map(o=>`<option${S.dur===o?' selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="sec"><label class="lbl">추가 메모 <span style="font-weight:400;color:var(--text3)">선택</span></label>
+    <textarea id="i-notes" placeholder="예: 식후 발생, 특정 자세에서 악화, 최근 여행력..." oninput="nr({notes:this.value})">${S.notes}</textarea></div>
+  ${S.err?`<div style="background:var(--red-bg);border:1px solid var(--red-b);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--red)">${S.err}</div>`:''}
+  <button class="btn btn-p" ${S.syms.length>0&&!S.loading?'':'disabled'} onclick="analyze()">${S.loading?'🔍 AI 분석 중...':'🔍 AI 분석 시작'}</button>
+  <div style="margin-top:10px"><button class="btn btn-g" onclick="go({scr:'bmap'})">← 이전 (신체 부위)</button></div>`;}
+
+function scrRes(){
+  const r=S.res;if(!r)return'';
+  const bl=[...S.bp].join(', ')||'미선택';
+  const specs=[...new Set((r.diagnoses||[]).map(d=>d.specialty).filter(Boolean))];
+  return`
+  ${Prog()}
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+    <div class="section-title">분석 결과</div>
+    <span style="font-size:13px;color:var(--text2)">${r.diagnoses?.length||0}개 진단</span>
+  </div>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.6">
+    ${S.gender==='male'?'남성':'여성'} ${S.age}세 · ${bl}<br>
+    <span style="color:var(--text)">${S.syms.join(', ')}</span>
+  </div>
+  ${r.warning_signs?.length>0?`<div class="warn"><div style="font-weight:700;color:var(--red);margin-bottom:8px;font-size:14px">🚨 즉시 응급실 방문 필요</div>${r.warning_signs.map(w=>`<div style="font-size:13px;color:#7f1d1d;margin-top:5px">• ${w}</div>`).join('')}</div>`:''}
+  ${(r.diagnoses||[]).map((d,i)=>{const sv=SEV[d.severity]||SEV['경증'];return`
+  <div class="card" onclick="selectDx(${i})">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:2px">#${i+1}</div>
+        <div style="font-size:17px;font-weight:700">${d.name_ko}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px">${d.name_en} · ${d.specialty}</div>
+      </div>
+      <span style="background:${sv.bg};color:${sv.c};font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap;margin-left:10px;flex-shrink:0">${sv.i} ${d.severity}</span>
+    </div>
+    ${PBar(d.probability)}
+    <p style="font-size:13px;color:var(--text2);margin:10px 0 8px;line-height:1.5">${d.description}</p>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;color:var(--text2)">📋 ${d.recommended_action}</span>
+      <span style="font-size:13px;color:var(--green);font-weight:600">상세 →</span>
+    </div>
+  </div>`}).join('')}
+  ${r.general_advice?`<div style="background:var(--bg2);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px"><div style="font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500">💡 일반 조언</div><p style="font-size:13px;line-height:1.5">${r.general_advice}</p></div>`:''}
+  <div class="hosp-section">
+    <div class="hosp-section-title">📍 근처 병원 찾기</div>
+    <div class="maprow">
+      <a href="https://map.naver.com/v5/search/${encodeURIComponent('병원')}" target="_blank" class="mapbtn" style="background:#03C75A;color:white">🗺 네이버 지도</a>
+      <a href="https://map.kakao.com/?q=${encodeURIComponent('병원')}" target="_blank" class="mapbtn" style="background:#FEE500;color:#3C1E1E">🗺 카카오맵</a>
+    </div>
+    ${specs.length>0?`<div style="font-size:12px;color:var(--text2);margin-bottom:8px">진료과별로 찾기</div><div class="tagrow">${specs.map(sp=>`<button class="chip" onclick="findH('${sp} 병원')">${sp}</button>`).join('')}</div>`:''}
+    <button class="loc-btn" onclick="findH('병원')">📍 내 위치 기반으로 찾기${S.loc?' (위치 확인 중...)':''}</button>
+  </div>
+  <button class="btn btn-g" style="margin-bottom:10px" onclick="resetAll()">🔄 새로 분석하기</button>
+  <div class="dis">⚠️ 이 결과는 의학적 참고 정보이며 전문 의료진의 진단을 대체하지 않습니다.</div>`;}
+
+function scrDetail(){
+  const d=S.sel;if(!d)return'';
+  const sv=SEV[d.severity]||SEV['경증'];
+  const spec=encodeURIComponent((d.specialty||'병원')+' 병원');
+  return`
+  <button class="back-btn" onclick="go({scr:'results'})">← 결과 목록으로</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+    <div><div style="font-size:22px;font-weight:700;margin-bottom:3px">${d.name_ko}</div><div style="font-size:13px;color:var(--text2)">${d.name_en}</div></div>
+    <span style="background:${sv.bg};color:${sv.c};font-size:12px;padding:5px 12px;border-radius:20px;font-weight:600;flex-shrink:0;margin-left:12px">${sv.i} ${d.severity}</span>
+  </div>
+  ${PBar(d.probability)}
+  <div class="igrid">
+    <div class="ichip"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">🏥 진료과</div><div style="font-size:14px;font-weight:600">${d.specialty}</div></div>
+    <div class="ichip"><div style="font-size:11px;color:var(--text2);margin-bottom:4px">📋 권고 행동</div><div style="font-size:13px;font-weight:600">${d.recommended_action}</div></div>
+  </div>
+  <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:10px">📖 질환 설명</div>
+    <p style="font-size:14px;line-height:1.6;color:var(--text2)">${d.description}</p>
+  </div>
+  ${d.key_symptoms?.length>0?`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px"><div style="font-size:14px;font-weight:600;margin-bottom:10px">🔎 주요 증상</div><div class="tagrow">${d.key_symptoms.map(s=>`<span class="tag">${s}</span>`).join('')}</div></div>`:''}
+  ${d.additional_info?`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">📋 상세 정보</div>
+    ${d.additional_info.causes?`<div style="margin-bottom:14px"><div style="font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500">🔍 주요 원인</div><div style="font-size:14px;line-height:1.55">${d.additional_info.causes}</div></div>`:''}
+    ${d.additional_info.treatment?`<div style="margin-bottom:14px"><div style="font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500">💊 일반적 치료</div><div style="font-size:14px;line-height:1.55">${d.additional_info.treatment}</div></div>`:''}
+    ${d.additional_info.when_to_see_doctor?`<div><div style="font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500">🏥 병원 방문 시점</div><div style="font-size:14px;line-height:1.55">${d.additional_info.when_to_see_doctor}</div></div>`:''}
+  </div>`:''}
+  <div class="hosp-section">
+    <div class="hosp-section-title">📍 ${d.specialty} 병원 찾기</div>
+    <div class="maprow">
+      <a href="https://map.naver.com/v5/search/${spec}" target="_blank" class="mapbtn" style="background:#03C75A;color:white">🗺 네이버</a>
+      <a href="https://map.kakao.com/?q=${spec}" target="_blank" class="mapbtn" style="background:#FEE500;color:#3C1E1E">🗺 카카오</a>
+    </div>
+    <button class="loc-btn" onclick="findHSpec()">📍 내 위치 기반 ${d.specialty} 병원 찾기</button>
+  </div>
+  <div class="dis">⚠️ 이 정보는 교육적 참고 목적입니다. 정확한 진단과 치료는 반드시 의사에게 받으세요.</div>`;}
+
+/* ─── RENDER ─── */
+function render(){
+  const main=document.getElementById('main');
+  if(!getKey()&&S.scr!=='settings'){main.innerHTML=scrSetup();return;}
+  if(S.scr==='settings'){main.innerHTML=scrSettings();return;}
+  if(S.scr==='profile')main.innerHTML=scrProfile();
+  else if(S.scr==='bmap')main.innerHTML=scrBmap();
+  else if(S.scr==='syms')main.innerHTML=scrSyms();
+  else if(S.scr==='results')main.innerHTML=scrRes();
+  else if(S.scr==='detail')main.innerHTML=scrDetail();
+  window.scrollTo(0,0);
+}
+
+/* ─── HANDLERS ─── */
+function saveKey(){
+  const el=document.getElementById('key-input');
+  const k=(el?.value||'').trim();
+  if(!k){alert('API 키를 입력해 주세요.');return;}
+  setKey(k);
+  go({scr:'profile'});
+}
+function showSettings(){go({scr:'settings'});}
+function addCond(){const el=document.getElementById('i-ci');const v=(el?.value||S.ci||'').trim();if(v&&!S.conds.includes(v)){S.ci='';go({conds:[...S.conds,v],ci:''});}else{S.ci='';render();}}
+function remCond(i){go({conds:S.conds.filter((_,j)=>j!==i)});}
+function addMed(){const el=document.getElementById('i-mi');const v=(el?.value||S.mi||'').trim();if(v&&!S.med.includes(v)){S.mi='';go({med:[...S.med,v],mi:''});}else{S.mi='';render();}}
+function remMed(i){go({med:S.med.filter((_,j)=>j!==i)});}
+function addSym(s){if(!S.syms.includes(s)){cap();go({syms:[...S.syms,s]});}}
+function addSym2(){const el=document.getElementById('i-si');const v=(el?.value||S.si||'').trim();if(v&&!S.syms.includes(v)){S.si='';go({syms:[...S.syms,v],si:''});}else{S.si='';render();}}
+function remSym(i){cap();go({syms:S.syms.filter((_,j)=>j!==i)});}
+function selectDx(i){go({sel:S.res.diagnoses[i],scr:'detail'});}
+function resetAll(){go({scr:'profile',gender:'',age:'',ht:'',wt:'',ci:'',mi:'',si:'',conds:[],med:[],bview:'front',bp:new Set(),syms:[],dur:'',notes:'',loading:false,res:null,sel:null,err:'',loc:false});}
+function findH(q){
+  S.loc=true;render();
+  navigator.geolocation.getCurrentPosition(pos=>{
+    S.loc=false;render();
+    const{latitude:lat,longitude:lng}=pos.coords;
+    window.open(`https://map.naver.com/v5/search/${encodeURIComponent(q)}?c=${lng},${lat},15,0,0,0,dh`,'_blank');
+  },()=>{S.loc=false;render();window.open(`https://map.naver.com/v5/search/${encodeURIComponent(q)}`,'_blank');},{timeout:8000});
+}
+function findHSpec(){findH((S.sel?.specialty||'병원')+' 병원');}
+
+async function analyze(){
+  cap();
+  if(!S.syms.length){go({err:'증상을 하나 이상 입력해 주세요.'});return;}
+  const apiKey=getKey();
+  if(!apiKey){go({err:'API 키를 먼저 설정해 주세요.',scr:'settings'});return;}
+  go({loading:true,err:''});
+  try{
+    const msg=`환자: ${S.gender==='male'?'남성':'여성'} ${S.age}세${S.ht?' 키'+S.ht+'cm':''}${S.wt?' 몸무게'+S.wt+'kg':''}
+기저질환: ${S.conds.join(', ')||'없음'}
+복용약물: ${S.med.join(', ')||'없음'}
+통증/불편 부위: ${[...S.bp].join(', ')||'미선택'}
+증상: ${S.syms.join(', ')}
+기간: ${S.dur||'미입력'}
+메모: ${S.notes||'없음'}`;
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:SYS,messages:[{role:'user',content:msg}]})
+    });
+    if(!resp.ok){const e=await resp.json();throw new Error(e.error?.message||'API 오류');}
+    const data=await resp.json();
+    const txt=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('응답 파싱 오류');
+    go({res:JSON.parse(m[0]),scr:'results',loading:false,err:''});
+  }catch(e){
+    const msg=e.message.includes('api_key')||e.message.includes('401')?'API 키가 올바르지 않습니다. 설정에서 다시 확인해 주세요.':('분석 오류: '+e.message);
+    go({err:msg,loading:false});
+  }
+}
+
+render();
+</script>
+</body>
+</html>
